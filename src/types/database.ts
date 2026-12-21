@@ -1,42 +1,50 @@
 /**
- * PostgreSQL / Supabase-ready domain types for Phase 3 conversion engines.
- * No live submissions are simulated; backend routes persist records when configured.
+ * PostgreSQL / Supabase domain types for Phase 3 conversion engines.
+ * Kept strictly aligned with supabase/migrations/20261221_phase3_conversion_engines.sql.
  */
 
 export type BudgetSlab = "$5K–$15K" | "$15K–$50K" | "$50K+";
 
-export interface ProjectInquiryRecord {
-  id: string;
-  full_name: string;
-  work_email: string;
-  company_name: string;
-  project_summary: string;
-  selected_platform: string | null;
-  selected_complexity: string | null;
-  selected_amc_tier: string | null;
-  estimated_budget_band: BudgetSlab | null;
-  nda_requested: boolean;
-  nda_status: "not_requested" | "pending_signature" | "signed";
-  created_at: string;
+export type SupportedTimezoneCode =
+  | "US EST"
+  | "UK GMT"
+  | "UAE GST"
+  | "EU CET"
+  | "India IST";
+
+export type NdaSignatureStatus =
+  | "draft_prepared"
+  | "pending_authorized_signing"
+  | "awaiting_client_signature"
+  | "awaiting_company_signature"
+  | "executed"
+  | "voided";
+
+export type BookingStatus =
+  | "pending_calendar_confirmation"
+  | "confirmed"
+  | "reschedule_requested"
+  | "cancelled";
+
+export type AmcTierId = "essential" | "growth" | "mission_critical";
+export type AmcCoverageId = "business_hours" | "extended_16x6" | "follow_the_sun_24x7";
+export type AmcResponseId = "2h" | "45m" | "15m";
+
+export interface IntegrationStatus {
+  databaseConfigured: boolean;
+  emailConfigured: boolean;
+  ndaSigningConfigured: boolean;
+  calendarConfigured: boolean;
+  monitoringConfigured: boolean;
 }
 
-export interface DiscoveryBookingRecord {
-  id: string;
-  inquiry_id: string | null;
-  visitor_timezone: string;
-  slot_iso: string;
-  duration_minutes: 15;
-  status: "requested" | "confirmed" | "cancelled";
-  created_at: string;
-}
-
-export interface AmcConfigurationRecord {
-  id: string;
-  work_email: string;
-  company_name: string;
-  support_scope: string;
-  response_sla: string;
-  billing_cycle: "monthly" | "annual";
-  status: "submitted" | "reviewed";
-  created_at: string;
+export interface ApiActionResponse<T = undefined> {
+  ok: boolean;
+  referenceCode?: string;
+  persisted: boolean;
+  status: "persisted" | "unconfigured" | "validation_error" | "error";
+  message: string;
+  integrations?: Partial<IntegrationStatus>;
+  data?: T;
+  fieldErrors?: Record<string, string[] | undefined>;
 }
